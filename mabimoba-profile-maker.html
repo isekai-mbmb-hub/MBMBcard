@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24243a">
+<title>マビモバ自己紹介カードメーカー｜無料・みんなで使える</title>
+<style>
+:root{--bg:#f3f4f8;--ink:#25283a;--muted:#687084;--line:#dce0e9;--accent:#df805e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.5}
+header{padding:22px 16px;text-align:center;color:#fff;background:linear-gradient(135deg,#24243a,#414568)}
+header h1{font-size:clamp(1.1rem,4vw,1.55rem);margin:0 0 5px}
+header p{font-size:.82rem;margin:0;opacity:.86}
+main{width:min(960px,100%);margin:auto;padding:12px}
+.preview{position:sticky;top:0;z-index:5;padding:10px 0 12px;background:#f3f4f8ed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:14px}
+.preview-inner{width:min(720px,100%);margin:auto}
+.canvas-wrap{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#20202b;box-shadow:0 5px 18px #1718272b}
+canvas{display:block;width:100%;height:100%}
+.preview-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:7px;font-size:.72rem;color:var(--muted)}
+.panel{background:white;border:1px solid #e6e8ef;border-radius:13px;margin:12px 0;box-shadow:0 2px 8px #20243a08;overflow:hidden}
+.panel summary{padding:14px 16px;font-weight:800;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.panel summary::-webkit-details-marker{display:none}
+.panel summary:after{content:"＋";color:#858ba0;font-size:1.1rem}
+.panel[open] summary:after{content:"−"}
+.panel-body{padding:0 16px 16px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.theme-btn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px;text-align:left;font:inherit;cursor:pointer;min-height:66px}
+.theme-btn.active{border-color:var(--accent);background:#fff8f4;box-shadow:0 0 0 2px #df805e20}
+.theme-btn b{display:block;font-size:.86rem}.theme-btn small{color:var(--muted);font-size:.72rem}
+.field{margin:12px 0}
+label{display:block;font-size:.82rem;font-weight:750;margin-bottom:5px}
+input[type=text],select,textarea{width:100%;padding:10px 11px;border:1px solid #cfd4df;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:.9rem}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #df805e55;border-color:#df805e}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{border:1px solid #d5dae5;border-radius:999px;background:#f2f4f8;padding:6px 10px;font-size:.75rem;color:#35394b;cursor:pointer}
+.chip:active{background:#e4e8f0}
+.hint{font-size:.73rem;color:var(--muted);margin:5px 0}
+.filebox{padding:12px;border:1px dashed #bbc2d1;border-radius:10px;background:#fafbfe}
+input[type=file]{width:100%;font-size:.84rem}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.controls label{font-size:.72rem;font-weight:650}
+input[type=range]{width:100%;accent-color:#df805e}
+.actions{display:grid;gap:9px;margin:16px 0}
+button.primary,button.secondary{border:0;border-radius:10px;padding:13px 15px;font:inherit;font-weight:800;cursor:pointer}
+.primary{background:linear-gradient(135deg,#e58a68,#d66348);color:white}
+.secondary{background:#343852;color:white}
+.output{display:none;padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;text-align:center}
+.output img{display:block;width:100%;height:auto;border-radius:8px;margin:10px auto}
+.output .hint{margin-bottom:0}
+.notice{font-size:.76rem;color:#596174;background:#f5f6fa;border-radius:9px;padding:10px;margin-top:12px}
+@media(min-width:650px){.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){main{padding:9px}.two{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.preview{padding-top:7px}.preview-meta{font-size:.66rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔️ マビモバ自己紹介カードメーカー</h1>
+  <p>マビモバを楽しむすべてのプレイヤー向け・無料の自己紹介カード作成ツール</p>
+</header>
+<main>
+  <p class="notice" style="margin:0 0 10px">ギルド内外を問わず、マビモバを遊んでいる方なら誰でも利用できます。所属ギルドの入力も任意です。</p>
+  <section class="preview">
+    <div class="preview-inner">
+      <div class="canvas-wrap" id="canvasWrap"><canvas id="cardCanvas" width="1600" height="900"></canvas></div>
+      <div class="preview-meta"><span>入力内容はこの端末のブラウザ内で処理されます</span><span id="layoutLabel">横長 16:9</span></div>
+    </div>
+  </section>
+
+  <details class="panel" open>
+    <summary>🎨 1. カードテーマ・レイアウト</summary>
+    <div class="panel-body">
+      <div class="theme-grid" id="themeGrid"></div>
+      <div class="field">
+        <label for="layout">カードの形</label>
+        <select id="layout"><option value="wide">横長（16:9）</option><option value="square">スクエア（1:1）</option></select>
+        <p class="hint">X投稿には横長、プロフィール画像や一覧表示にはスクエアがおすすめ。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary>📸 2. 自分のキャラクター画像</summary>
+    <div class="panel-body">
+      <div class="filebox">
+        <input type="file" id="charImgInput" accept="image/*">
+        <p class="hint">画像は端末内で読み込みます。縦長スクリーンショットがおすすめです。</p>
+      </div>
+      <div class="controls">
+        <div><label for="imgScale">拡大・縮小</label><input type="range" id="imgScale" min=".5" max="2.8" step=".01" value="1"></div>
+        <div><label for="imgX">左右位置</label><input type="range" id="imgX" min="-500" max="500" step="2" value="0"></div>
+        <div><label for="imgY">上下位置</label><input type="range" id="imgY" min="-500" max="500" step="2" value="0"></div>
+      </div>
+      <p class="hint">画像枠の上を指でドラッグして位置調整もできます。</p>
+      <button class="chip" id="resetImage" type="button">画像位置をリセット</button>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary>📝 3. 基本プロフィール</summary>
+    <div class="panel-body">
+      <div class="two">
+        <div class="field"><label for="charName">キャラクター名 *</label><input id="charName" type="text" maxlength="24" placeholder="例：ミッテ"></div>
+        <div class="field"><label for="server">サーバー *</label><select id="server"><option>ティルコネイル</option><option>トゥガルドアイル</option><option>ダンバートーン</option></select></div>
+      </div>
+      <div class="field"><label for="nameOrigin">名前の由来</label><input id="nameOrigin" type="text" maxlength="40" placeholder="例：響きが気に入って"><div class="chips" data-target="nameOrigin"><button class="chip">響きが気に入って</button><button class="chip">他のネトゲから引き継ぎ</button><button class="chip">推し・好きな作品から</button><button class="chip">見た目や雰囲気のイメージで</button></div></div>
+      <div class="two">
+        <div class="field"><label for="mainJob">メイン職</label><input id="mainJob" type="text" maxlength="30" placeholder="例：デュアルブレイド"><div class="chips" data-target="mainJob"><button class="chip">戦士</button><button class="chip">大剣戦士</button><button class="chip">剣術士</button><button class="chip">弓使い</button><button class="chip">魔法使い</button><button class="chip">ヒーラー</button><button class="chip">司祭</button><button class="chip">吟遊詩人</button><button class="chip">盗賊</button><button class="chip">デュアルブレイド</button><button class="chip">格闘家</button></div></div>
+        <div class="field"><label for="jobReason">その職を選んだ理由</label><input id="jobReason" type="text" maxlength="45" placeholder="例：手数と爽快感が好き"><div class="chips" data-target="jobReason"><button class="chip">見た目・モーションが好み</button><button class="chip">前線で暴れたい</button><button class="chip">仲間を支えるのが好き</button><button class="chip">手数と爽快感が最高</button><button class="chip">直感で選んだ！</button></div></div>
+      </div>
+      <div class="field"><label for="charPoint">キャラメイク・コーデのこだわり</label><input id="charPoint" type="text" maxlength="50" placeholder="例：瞳の色と髪型のバランス"><div class="chips" data-target="charPoint"><button class="chip">理想の染色カラー追求中</button><button class="chip">瞳・表情にこだわり</button><button class="chip">季節や気分で着せ替え</button><button class="chip">渋め・クール系で統一</button><button class="chip">装備と色の統一感重視</button></div></div>
+      <div class="field"><label for="subPolicy">サブキャラの運用方針</label><input id="subPolicy" type="text" maxlength="45" placeholder="例：いろんな職を試し中"><div class="chips" data-target="subPolicy"><button class="chip">メイン1本集中派</button><button class="chip">生活・金策のサポート役</button><button class="chip">いろんな職をお試し育成中</button><button class="chip">コーデ・着せ替え専用枠</button><button class="chip">個性全振りキャラ育成</button></div></div>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary>🎮 4. プレイスタイル・好きなこと</summary>
+    <div class="panel-body">
+      <div class="field"><label>好きな要素（複数選択）</label><div class="chips" id="likeElements"><button class="chip selected">戦闘</button><button class="chip">検証</button><button class="chip">人助け</button><button class="chip selected">交流</button><button class="chip selected">SS</button><button class="chip">生活</button><button class="chip">演奏</button><button class="chip">ホーム</button><button class="chip">コーデ</button><button class="chip">染色</button><button class="chip">探索</button><button class="chip">収集</button></div></div>
+      <div class="field"><label for="myBoom">マイブーム・直近の目標</label><input id="myBoom" type="text" maxlength="50" placeholder="例：新職の練習中"><div class="chips" data-target="myBoom"><button class="chip">高難度攻略に挑戦中</button><button class="chip">新職・サブ職の修行中</button><button class="chip">理想の装備・ルーン厳選</button><button class="chip">染色＆コーデ沼</button><button class="chip">図鑑コンプリート目標</button></div></div>
+      <div class="two">
+        <div class="field"><label for="guildName">所属ギルド（任意）</label><input id="guildName" type="text" maxlength="35" placeholder="例：異世界かるてっと / 無所属"><p class="hint">ギルドに所属していない場合は空欄でOK。</p></div>
+        <div class="field"><label for="guildPos">プレイスタイル・仲間内での立ち位置</label><input id="guildPos" type="text" maxlength="45" placeholder="例：まったり交流派 / 攻略好き"><div class="chips" data-target="guildPos"><button class="chip">ソロ中心</button><button class="chip">まったり勢</button><button class="chip">交流好き</button><button class="chip">攻略好き</button><button class="chip">SS・コーデ好き</button><button class="chip">初心者・復帰勢</button></div></div>
+        <div class="field"><label for="activeTime">活動時間・VC</label><input id="activeTime" type="text" maxlength="45" placeholder="例：夜中心 / チャット勢"><div class="chips" data-target="activeTime"><button class="chip">夜20〜24時 / チャット</button><button class="chip">夜〜深夜 / VC可</button><button class="chip">昼〜夕方メイン</button><button class="chip">不定期・休日中心</button></div></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="favMedia">好きな音楽・アニメ</label><input id="favMedia" type="text" maxlength="45" placeholder="例：このすば / ボカロ"></div>
+        <div class="field"><label for="pastGames">以前ハマったゲーム</label><input id="pastGames" type="text" maxlength="45" placeholder="例：本家マビノギ / FF14"></div>
+      </div>
+      <div class="field"><label for="comment">ひとこと・歓迎すること</label><textarea id="comment" maxlength="100" placeholder="例：無言フォロー・いいね大歓迎！気軽に遊ぼう〜"></textarea><div class="chips" data-target="comment"><button class="chip">無言フォロー・いいね歓迎！</button><button class="chip">ダンジョン・レイドお誘いください</button><button class="chip">SS撮影や雑談できるフレンド募集中</button><button class="chip">初心者ですがマイペースに楽しんでます</button></div></div>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>⚙️ 5. 表示項目の調整</summary>
+    <div class="panel-body">
+      <p class="hint">入力が空の項目は自動で非表示になります。チェックを外すと、入力済みでもカードに載せません。</p>
+      <div id="visibilityOptions" class="chips"></div>
+      <div class="notice">カード右下には制作者クレジットが入ります。これはツールの制作元を示すもので、利用者の所属ギルドを示すものではありません。どのギルドの方も、無所属の方も自由に使えます。</div>
+    </div>
+  </details>
+
+  <div class="actions">
+    <button class="primary" id="generateBtn" type="button">🖼️ カード画像を作成する</button>
+    <button class="secondary" id="copyTextBtn" type="button">📋 X投稿用の文章をコピー</button>
+  </div>
+  <div class="output" id="outputBox">
+    <b>カードが完成しました！</b>
+    <img id="outputImg" alt="完成した自己紹介カード">
+    <a id="downloadLink" class="primary" style="display:inline-block;text-decoration:none;padding:10px 18px;border-radius:9px;color:white" download="mabimoba-profile.png">画像を保存</a>
+    <p class="hint">iPhone・スマホで保存ボタンが動かない場合は、画像を長押しして「写真に保存」を選んでください。</p>
+  </div>
+  <p class="notice">プライバシー：入力したプロフィールと選択した画像は、このページ内でカード化されます。外部サーバーへのアップロードや保存は行いません。Google Fonts等の外部フォントも使用していません。ページを閉じると入力内容は保持されません。</p>
+</main>
+<script>
+const THEMES=[
+{id:'hantaro',name:'🔥 焚き火とマンドリン',sub:'焚き火・あたたかみ',bg1:'#2d160c',bg2:'#71371c',paper:'#fff5e9',accent:'#e87936',ink:'#382015',subInk:'#86502f',deco:'camp'},
+{id:'farmer',name:'🧥 黒革とクラフト',sub:'レザー・クラフト',bg1:'#171717',bg2:'#443326',paper:'#282522',accent:'#d5aa65',ink:'#fff7eb',subInk:'#e4bd7d',deco:'leather'},
+{id:'nokemiso',name:'⚓ 蒼海とパイレーツ',sub:'海・冒険',bg1:'#092544',bg2:'#247eaa',paper:'#f0f9ff',accent:'#168ac0',ink:'#12344c',subInk:'#17658e',deco:'ocean'},
+{id:'kawatatsu',name:'🏡 ほのぼのマイホーム',sub:'ホーム・ナチュラル',bg1:'#52796f',bg2:'#a3b18a',paper:'#fffdf4',accent:'#59865b',ink:'#293b35',subInk:'#4e7650',deco:'home'},
+{id:'muinyan',name:'⚔️ 刃と修行ノート',sub:'修行・和風',bg1:'#1b3028',bg2:'#47745d',paper:'#faf6ec',accent:'#438466',ink:'#20352b',subInk:'#38765b',deco:'note'},
+{id:'mitte',name:'✨ 星空と双剣のきらめき',sub:'星空・ファンタジー',bg1:'#191936',bg2:'#51468c',paper:'#faf8ff',accent:'#7669d8',ink:'#272344',subInk:'#62559c',deco:'star'}
+];
+const FIELDS=[
+['origin','名前の由来','nameOrigin'],['job','メイン職・選んだ理由','mainJob'],['style','キャラメイク・コーデ','charPoint'],['sub','サブキャラ方針','subPolicy'],['boom','マイブーム・目標','myBoom'],['likes','好きな要素','likeElements'],['guildName','所属ギルド','guildName'],['guild','プレイスタイル・立ち位置','guildPos'],['time','活動時間・VC','activeTime'],['media','好きな音楽・アニメ','favMedia'],['games','以前ハマったゲーム','pastGames'],['comment','ひとこと','comment']
+];
+const $=id=>document.getElementById(id);
+let theme=THEMES[0],uploadedImg=null,drag=null;
+const canvas=$('cardCanvas'),ctx=canvas.getContext('2d');
+let visible=new Set(FIELDS.map(x=>x[0]));
+const selectedLikes=()=>[...$('likeElements').querySelectorAll('.chip.selected')].map(x=>x.textContent);
+function setupThemes(){
+ THEMES.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='theme-btn'+(!i?' active':'');b.innerHTML=`<b>${t.name}</b><small>${t.sub}</small>`;b.onclick=()=>{theme=t;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');draw()};$('themeGrid').append(b)});
+}
+function setupVisibility(){
+ FIELDS.forEach(([id,label])=>{const b=document.createElement('button');b.type='button';b.className='chip selected';b.textContent=label;b.dataset.id=id;b.onclick=()=>{if(visible.has(id)){visible.delete(id);b.classList.remove('selected')}else{visible.add(id);b.classList.add('selected')}draw()};$('visibilityOptions').append(b)});
+}
+document.querySelectorAll('.chips[data-target]').forEach(group=>group.querySelectorAll('.chip').forEach(chip=>chip.type='button'));
+document.addEventListener('click',e=>{
+ const chip=e.target.closest('.chips[data-target] .chip');if(!chip)return;
+ const input=$(chip.closest('.chips').dataset.target),v=chip.textContent.trim();
+ if(input.tagName==='TEXTAREA'||input.type==='text'){
+   const current=input.value.trim();
+   if(current===v){input.value=''}else if(current){input.value=current.includes(v)?current:current+' / '+v}else input.value=v;
+   draw();
+ }
+});
+$('likeElements').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;b.classList.toggle('selected');draw()});
+document.querySelectorAll('input,select,textarea').forEach(el=>{el.addEventListener('input',draw);el.addEventListener('change',draw)});
+$('layout').addEventListener('change',()=>{const square=$('layout').value==='square';canvas.width=square?1200:1600;canvas.height=square?1200:900;$('canvasWrap').style.aspectRatio=square?'1/1':'16/9';$('layoutLabel').textContent=square?'スクエア 1:1':'横長 16:9';draw()});
+$('charImgInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('画像ファイルを選択してください');return}const reader=new FileReader();reader.onload=ev=>{const img=new Image();img.onload=()=>{uploadedImg=img;$('imgScale').value=1;$('imgX').value=0;$('imgY').value=0;draw()};img.src=ev.target.result};reader.readAsDataURL(f)});
+['imgScale','imgX','imgY'].forEach(id=>$(id).addEventListener('input',draw));
+$('resetImage').onclick=()=>{$('imgScale').value=1;$('imgX').value=0;$('imgY').value=0;draw()};
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function fitText(text,x,y,maxW,size,color,weight=700){ctx.save();ctx.fillStyle=color;ctx.font=`${weight} ${size}px system-ui,sans-serif`;let s=size;while(ctx.measureText(text).width>maxW&&s>13){s--;ctx.font=`${weight} ${s}px system-ui,sans-serif`}ctx.fillText(text,x,y);ctx.restore()}
+function wrapLines(text,maxW,font){ctx.save();ctx.font=font;const lines=[];let line='';for(const ch of [...String(text)]){if(ch==='\n'){lines.push(line);line='';continue}if(ctx.measureText(line+ch).width>maxW&&line){lines.push(line);line=ch}else line+=ch}if(line)lines.push(line);ctx.restore();return lines}
+function decor(t,w,h){
+ ctx.save();ctx.globalAlpha=.15;ctx.fillStyle='#fff';ctx.strokeStyle='#fff';
+ if(t.deco==='leather'){ctx.strokeStyle=t.accent;ctx.lineWidth=5;ctx.setLineDash([15,10]);rr(ctx,20,20,w-40,h-40,24);ctx.stroke()}
+ else {const symbols={camp:['🔥','🎵','♪'],ocean:['⚓','〰','🐟'],home:['⌂','🌿','✿'],note:['✦','⚔','▧'],star:['✧','✦','⚔']};const a=symbols[t.deco]||[];ctx.font=`${Math.min(w,h)*.075}px serif`;ctx.fillText(a[0],w-110,100);ctx.fillText(a[1],35,h-35);ctx.fillText(a[2],w-110,h-35)}
+ ctx.restore();
+}
+function fieldValue(id){
+ const val=id==='likes'?selectedLikes().join(' ・ '):id==='job'?[$('mainJob').value.trim(),$('jobReason').value.trim()].filter(Boolean).join('｜'):$(FIELDS.find(x=>x[0]===id)?.[2]||'').value?.trim()||'';
+ return val;
+}
+function draw(){
+ const w=canvas.width,h=canvas.height,sq=w===1200;
+ const t=theme,grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,t.bg1);grad.addColorStop(1,t.bg2);ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);decor(t,w,h);
+ const pad=sq?42:46, gap=sq?24:28, imgW=sq?390:460, cardX=pad+imgW+gap, cardW=w-cardX-pad, top=pad, boxH=h-pad*2;
+ // character portrait
+ ctx.save();rr(ctx,pad,top,imgW,boxH,22);ctx.fillStyle='#ffffff20';ctx.fill();ctx.clip();
+ if(uploadedImg){const base=Math.max(imgW/uploadedImg.width,boxH/uploadedImg.height),sc=+$('imgScale').value,dw=uploadedImg.width*base*sc,dh=uploadedImg.height*base*sc,dx=pad+(imgW-dw)/2+(+$('imgX').value)*(sq?.75:1),dy=top+(boxH-dh)/2+(+$('imgY').value)*(sq?.75:1);ctx.drawImage(uploadedImg,dx,dy,dw,dh)}
+ else{ctx.fillStyle='#ffffffcc';ctx.textAlign='center';ctx.font='700 24px system-ui';ctx.fillText('ここにキャラクター画像',pad+imgW/2,h/2-10);ctx.font='18px system-ui';ctx.fillText('スクリーンショットを選択',pad+imgW/2,h/2+25)}
+ ctx.restore();ctx.save();rr(ctx,pad,top,imgW,boxH,22);ctx.lineWidth=5;ctx.strokeStyle=t.accent;ctx.stroke();ctx.restore();
+ // card panel
+ ctx.save();rr(ctx,cardX,top,cardW,boxH,22);ctx.fillStyle=t.paper;ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=t.accent;ctx.stroke();ctx.restore();
+ const x=cardX+30,innerW=cardW-60;
+ // heading
+ ctx.save();rr(ctx,x,top+25,Math.min(220,innerW*.38),38,18);ctx.fillStyle=t.accent;ctx.fill();ctx.fillStyle='#fff';ctx.font='700 17px system-ui';ctx.textAlign='center';ctx.fillText($('server').value,x+Math.min(220,innerW*.38)/2,top+50);ctx.restore();
+ fitText('MABINOGI MOBILE PROFILE',x+Math.min(240,innerW*.42),top+50,innerW*.55,17,t.subInk,800);
+ fitText($('charName').value.trim()||'冒険者ネーム',x,top+112,innerW, sq?38:45,t.ink,850);
+ ctx.strokeStyle=t.accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,top+130);ctx.lineTo(x+innerW,top+130);ctx.stroke();
+ const entries=FIELDS.filter(([id])=>visible.has(id)).map(([id,label])=>({id,label,value:fieldValue(id)})).filter(e=>e.value);
+ const startY=top+150,footerY=top+boxH-22,available=footerY-startY;
+ const cols=sq?1:2,cellGap=10,cellH=Math.min(sq?82:88,(available-((Math.ceil(entries.length/cols)-1)*cellGap))/Math.max(1,Math.ceil(entries.length/cols)));
+ const rows=Math.max(1,Math.ceil(entries.length/cols));
+ entries.forEach((e,i)=>{
+   const col=cols===1?0:i%2,row=cols===1?i:Math.floor(i/2),cw=cols===1?innerW:(innerW-cellGap)/2;
+   const xx=x+col*(cw+cellGap),yy=startY+row*(cellH+cellGap);
+   if(yy+cellH>footerY+3)return;
+   ctx.save();rr(ctx,xx,yy,cw,cellH,10);ctx.fillStyle=t.id==='farmer'?'#ffffff0d':'#00000008';ctx.fill();ctx.fillStyle=t.accent;ctx.fillRect(xx,yy+8,5,cellH-16);
+   fitText(e.label,xx+14,yy+23,cw-25,15,t.subInk,800);
+   const font=`700 ${sq?17:19}px system-ui,sans-serif`,lines=wrapLines(e.value,cw-28,font),maxLines=Math.max(1,Math.floor((cellH-34)/(sq?21:23)));
+   ctx.fillStyle=t.ink;ctx.font=font;lines.slice(0,maxLines).forEach((line,j)=>ctx.fillText(line,xx+14,yy+48+j*(sq?21:23)));
+   if(lines.length>maxLines){const last=lines[maxLines-1]||'';fitText(last+'…',xx+14,yy+48+(maxLines-1)*(sq?21:23),cw-28,sq?17:19,t.ink,700)}
+   ctx.restore();
+ });
+ // if no optional fields, show gentle prompt
+ if(!entries.length){fitText('好きな項目を入力すると、ここに表示されます',x,startY+35,innerW,18,t.subInk,600)}
+ ctx.save();ctx.fillStyle=t.subInk;ctx.globalAlpha=.85;ctx.textAlign='right';ctx.font='700 13px system-ui';ctx.fillText('Created by ギルド異世界かるてっと (X: @isekai_mbmb)',cardX+cardW-25,top+boxH-12);ctx.restore();
+}
+function makePostText(){const n=$('charName').value.trim()||'冒険者';return `【マビモバ自己紹介カード】\n${$('server').value}サーバーで遊んでいる「${n}」です！\nお気軽にフォロー・交流してください！\n\n#マビノギモバイル #マビモバ #マビモバ自己紹介カード`;}
+$('generateBtn').onclick=()=>{draw();try{const url=canvas.toDataURL('image/png');$('outputImg').src=url;$('downloadLink').href=url;$('outputBox').style.display='block';$('outputBox').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){alert('画像を作成できませんでした。別の画像でお試しください。')}};
+$('copyTextBtn').onclick=async()=>{try{await navigator.clipboard.writeText(makePostText());alert('投稿文をコピーしました！')}catch(e){prompt('この文章をコピーしてください',makePostText())}};
+function pointerPos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+canvas.addEventListener('pointerdown',e=>{if(!uploadedImg)return;drag={p:pointerPos(e),x:+$('imgX').value,y:+$('imgY').value};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=pointerPos(e),scale=canvas.width/canvas.getBoundingClientRect().width;$('imgX').value=Math.max(-500,Math.min(500,drag.x+(p.x-drag.p.x)/scale));$('imgY').value=Math.max(-500,Math.min(500,drag.y+(p.y-drag.p.y)/scale));draw()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>drag=null));
+setupThemes();setupVisibility();draw();
+</script>
+</body>
+</html>
